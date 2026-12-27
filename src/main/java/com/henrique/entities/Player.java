@@ -5,6 +5,7 @@ import com.henrique.input.InputHandler;
 
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.awt.geom.AffineTransform;
 import java.awt.image.BufferedImage;
 
 public class Player {
@@ -13,13 +14,23 @@ public class Player {
     private int health = 100, score = 0, lives = 3;
     private boolean moving;
 
+    // Ângulo para o qual o personagem está olhando. 0 = direita; PI/2 = baixo.
+    private double facingAngle = Math.PI / 2;
+
     public void render(java.awt.Graphics g) {
         Graphics2D g2 = (Graphics2D) g.create();
         BufferedImage sprite = SpriteAssets.playerFrame(moving, System.currentTimeMillis());
+
         if (sprite != null) {
             g2.setColor(new java.awt.Color(0, 220, 255, 45));
             g2.fillOval(x - 5, y + 27, width + 10, 18);
-            g2.drawImage(sprite, x - 8, y - 12, 56, 56, null);
+
+            // Rotaciona o frame para uma das oito direções, mantendo o centro no lugar.
+            AffineTransform transform = new AffineTransform();
+            transform.translate(x + width / 2.0, y + height / 2.0);
+            transform.rotate(facingAngle - Math.PI / 2);
+            transform.translate(-28, -28);
+            g2.drawImage(sprite, transform, null);
         } else {
             g2.setColor(new java.awt.Color(0, 220, 255));
             g2.fillRoundRect(x, y, width, height, 12, 12);
@@ -37,6 +48,8 @@ public class Player {
         y = Math.max(0, Math.min(y, 720 - height));
         moving = oldX != x || oldY != y;
 
+        updateFacingDirection(input.getMouseX(), input.getMouseY());
+
         for (Enemy enemy : enemyManager.getEnemies()) {
             if (getBounds().intersects(enemy.getBounds())) {
                 health -= 1;
@@ -46,6 +59,20 @@ public class Player {
                 }
             }
         }
+    }
+
+    private void updateFacingDirection(int mouseX, int mouseY) {
+        double playerCenterX = x + width / 2.0;
+        double playerCenterY = y + height / 2.0;
+        double dx = mouseX - playerCenterX;
+        double dy = mouseY - playerCenterY;
+
+        if (dx == 0 && dy == 0) return;
+
+        // Divide o círculo em oito setores de 45 graus.
+        double angle = Math.atan2(dy, dx);
+        double step = Math.PI / 4;
+        facingAngle = Math.round(angle / step) * step;
     }
 
     public int getX() { return x; }
