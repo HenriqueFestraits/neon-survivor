@@ -1,160 +1,82 @@
-
 package com.henrique.graphics;
-
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.Polygon;
 
 import com.henrique.entities.Player;
 import com.henrique.input.InputHandler;
+import java.awt.*;
 
 public class Hud {
+    private static final Color CYAN = new Color(0, 225, 255);
+    private static final Color PANEL = new Color(5, 12, 30, 220);
 
     public void render(Graphics2D g, Player player, InputHandler input) {
+        drawPanel(g);
         drawHealthBar(g, player);
         drawLives(g, player);
+        drawScore(g, player);
         drawCrosshair(g, input.getMouseX(), input.getMouseY());
     }
 
-    private void drawHealthBar(Graphics2D g, Player player) {
-        int x = 30;
-        int y = 30;
-        int width = 250;
-        int height = 22;
-
-        int health = player.getHealth();
-        int maxHealth = 100;
-
-        float percentage = Math.max(0f,
-                Math.min(1f, (float) health / maxHealth));
-
-        // Background
-        g.setColor(new Color(20, 25, 35));
-        g.fillRoundRect(x, y, width, height, 12, 12);
-
-        // Health fill
-        int fillWidth = (int) (width * percentage);
-
-        Color healthColor;
-
-        if (percentage > 0.6f) {
-            healthColor = new Color(0, 255, 170);
-        } else if (percentage > 0.3f) {
-            healthColor = new Color(255, 190, 40);
-        } else {
-            healthColor = new Color(255, 55, 80);
-        }
-
-        g.setColor(healthColor);
-
-        if (fillWidth > 0) {
-            g.fillRoundRect(x, y, fillWidth, height, 12, 12);
-        }
-
-        // Border
-        g.setColor(new Color(100, 120, 140));
-        g.drawRoundRect(x, y, width, height, 12, 12);
-
-        // Text
-        g.setFont(new Font("Arial", Font.BOLD, 14));
-        g.setColor(Color.WHITE);
-
-        g.drawString("HP  " + health + " / " + maxHealth,
-                x, y + 45);
+    private void drawPanel(Graphics2D g) {
+        g.setColor(PANEL);
+        g.fillRoundRect(20, 18, 300, 116, 16, 16);
+        g.setColor(new Color(0, 210, 255, 150));
+        g.setStroke(new BasicStroke(1.5f));
+        g.drawRoundRect(20, 18, 300, 116, 16, 16);
+        g.setColor(new Color(255, 45, 145, 130));
+        g.drawLine(34, 26, 100, 26);
     }
 
+    private void drawHealthBar(Graphics2D g, Player player) {
+        int x = 38, y = 42, width = 250, height = 18;
+        float percentage = Math.max(0f, Math.min(1f, player.getHealth() / 100f));
+        g.setColor(new Color(18, 28, 52));
+        g.fillRoundRect(x, y, width, height, 8, 8);
+        g.setColor(new Color(0, 225, 255, 45));
+        g.fillRoundRect(x - 2, y - 2, (int) (width * percentage) + 4, height + 4, 9, 9);
+        g.setColor(percentage > .3f ? CYAN : new Color(255, 55, 105));
+        g.fillRoundRect(x, y, (int) (width * percentage), height, 7, 7);
+        g.setColor(new Color(105, 150, 185));
+        g.drawRoundRect(x, y, width, height, 8, 8);
+        g.setFont(new Font("Monospaced", Font.BOLD, 13));
+        g.setColor(Color.WHITE);
+        g.drawString("HP  " + player.getHealth() + " / 100", x, y - 8);
+    }
 
     private void drawLives(Graphics2D g, Player player) {
-        int x = 30;
-        int y = 100;
-        int size = 24;
-        int spacing = 12;
-
-        int lives = player.getLives();
-        int maxLives = 3;
-
-        g.setFont(new Font("Arial", Font.BOLD, 13));
-        g.setColor(Color.WHITE);
-        g.drawString("LIVES", x, y - 12);
-
-        for (int i = 0; i < maxLives; i++) {
-            int heartX = x + i * (size + spacing);
-
-            if (i < lives) {
-                // Vida disponível
-                g.setColor(new Color(255, 55, 90));
-            } else {
-                // Vida perdida
-                g.setColor(new Color(55, 60, 75));
-            }
-
-            drawHeart(g, heartX, y, size);
+        g.setFont(new Font("Monospaced", Font.BOLD, 12));
+        g.setColor(CYAN);
+        g.drawString("LIVES", 38, 91);
+        for (int i = 0; i < 3; i++) {
+            g.setColor(i < player.getLives() ? new Color(255, 55, 145) : new Color(55, 65, 90));
+            int x = 96 + i * 28;
+            Polygon heart = new Polygon(new int[]{x, x + 6, x + 12, x + 18, x + 24, x + 12},
+                    new int[]{96, 89, 89, 96, 102, 115}, 6);
+            g.fillPolygon(heart);
         }
     }
 
-
-    private void drawHeart(Graphics2D g, int x, int y, int size) {
-        int[] xPoints = {
-            x + size / 2,
-            x + size,
-            x + size,
-            x + size / 2,
-            x,
-            x
-        };
-
-        int[] yPoints = {
-            y + size / 3,
-            y + size / 3,
-            y + size * 2 / 3,
-            y + size,
-            y + size * 2 / 3,
-            y + size / 3
-        };
-
-        Polygon heart = new Polygon(xPoints, yPoints, 6);
-
-        g.fillPolygon(heart);
-    }
-
-
-    private void drawCrosshair(Graphics2D g, int mouseX, int mouseY) {
+    private void drawScore(Graphics2D g, Player player) {
+        g.setColor(PANEL);
+        g.fillRoundRect(1100, 18, 155, 58, 12, 12);
+        g.setColor(new Color(0, 210, 255, 150));
+        g.drawRoundRect(1100, 18, 155, 58, 12, 12);
+        g.setFont(new Font("Monospaced", Font.BOLD, 11));
+        g.setColor(CYAN);
+        g.drawString("SCORE", 1115, 39);
+        g.setFont(new Font("Monospaced", Font.BOLD, 18));
         g.setColor(Color.WHITE);
-
-        int cx = mouseX;
-        int cy = mouseY;
-
-        // Pontas diagonais
-        g.fillPolygon(
-            new int[]{cx - 8, cx - 3, cx - 5},
-            new int[]{cy - 8, cy - 5, cy - 3}, 3
-        );
-
-        g.fillPolygon(
-            new int[]{cx + 8, cx + 3, cx + 5},
-            new int[]{cy - 8, cy - 5, cy - 3}, 3
-        );
-
-        g.fillPolygon(
-            new int[]{cx - 8, cx - 3, cx - 5},
-            new int[]{cy + 8, cy + 5, cy + 3}, 3
-        );
-
-        g.fillPolygon(
-            new int[]{cx + 8, cx + 3, cx + 5},
-            new int[]{cy + 8, cy + 5, cy + 3}, 3
-        );
-
-        // Losango central
-        Polygon center = new Polygon(
-            new int[]{cx, cx + 2, cx, cx - 2},
-            new int[]{cy - 2, cy, cy + 2, cy},
-            4
-        );
-
-        g.drawPolygon(center);
+        g.drawString(String.format("%06d", player.getScore()), 1115, 61);
     }
 
+    private void drawCrosshair(Graphics2D g, int x, int y) {
+        g.setColor(new Color(0, 235, 255, 220));
+        g.setStroke(new BasicStroke(1.5f));
+        g.drawOval(x - 7, y - 7, 14, 14);
+        g.drawLine(x - 12, y, x - 4, y);
+        g.drawLine(x + 4, y, x + 12, y);
+        g.drawLine(x, y - 12, x, y - 4);
+        g.drawLine(x, y + 4, x, y + 12);
+        g.setColor(Color.WHITE);
+        g.fillOval(x - 1, y - 1, 2, 2);
+    }
 }
