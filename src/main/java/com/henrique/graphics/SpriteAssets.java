@@ -77,6 +77,6 @@ public final class SpriteAssets {
         if (dx == 0 && dy == 0) return 0;
         int direction = (int) Math.round(Math.atan2(dy, dx) / (Math.PI / 4.0));
         // atan2: direita=0; converte para nossa ordem, que começa em baixo.
-        return Math.floorMod(direction + 2, 8);
+        return Math.floorMod(2 - direction, 8);
     }
 }
