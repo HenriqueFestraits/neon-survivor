@@ -1,18 +1,23 @@
 package com.henrique.entities;
 
 import com.henrique.graphics.SpriteAssets;
-import java.awt.Graphics2D;
+import java.awt.Graphics;
 import java.awt.Rectangle;
+import java.awt.image.BufferedImage;
 import java.util.List;
 
 public class Enemy {
     private int x, y;
     private final int width = 30, height = 30;
     private int speed = 2, health = 50;
+    private int facingDirection;
 
     public Enemy(int x, int y) { this.x = x; this.y = y; }
 
     public void update(Player player, List<Enemy> enemies) {
+        int dx = player.getX() - x;
+        int dy = player.getY() - y;
+        facingDirection = SpriteAssets.directionTo(dx, dy);
         followPlayer(player);
         separate(enemies);
     }
@@ -24,16 +29,15 @@ public class Enemy {
         else if (player.getY() < y) y -= speed;
     }
 
-    public void render(java.awt.Graphics g) {
-        Graphics2D g2 = (Graphics2D) g.create();
-        g2.setColor(new java.awt.Color(255, 35, 135, 45));
-        g2.fillOval(x - 5, y + 19, width + 10, 13);
-        if (SpriteAssets.DRONE != null) g2.drawImage(SpriteAssets.DRONE, x - 6, y - 6, 42, 42, null);
+    public void render(Graphics g) {
+        g.setColor(new java.awt.Color(255, 35, 135, 45));
+        g.fillOval(x - 5, y + 19, width + 10, 13);
+        BufferedImage sprite = SpriteAssets.droneFrame(facingDirection, System.currentTimeMillis());
+        if (sprite != null) g.drawImage(sprite, x - 6, y - 6, 42, 42, null);
         else {
-            g2.setColor(new java.awt.Color(255, 45, 135));
-            g2.fillOval(x, y, width, height);
+            g.setColor(new java.awt.Color(255, 45, 135));
+            g.fillOval(x, y, width, height);
         }
-        g2.dispose();
     }
 
     public Rectangle getBounds() { return new Rectangle(x, y, width, height); }
