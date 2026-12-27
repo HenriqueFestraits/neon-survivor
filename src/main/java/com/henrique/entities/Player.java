@@ -29,7 +29,8 @@ public class Player {
             AffineTransform transform = new AffineTransform();
             transform.translate(x + width / 2.0, y + height / 2.0);
             transform.rotate(facingAngle - Math.PI / 2);
-            transform.translate(-28, -28);
+            transform.scale(56.0 / 32.0, 56.0 / 32.0);
+            transform.translate(-16, -16);
             g2.drawImage(sprite, transform, null);
         } else {
             g2.setColor(new java.awt.Color(0, 220, 255));
